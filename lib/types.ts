@@ -1,7 +1,8 @@
 export interface FileData {
   id: string
   name: string
-  owner: string
+  owners: string[]
+  accessByOwner?: Record<string, string>
   permissions: string
   status: 'safe' | 'insecure'
   type: 'file' | 'folder'

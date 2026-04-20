@@ -4,7 +4,7 @@ export const mockFiles: FileData[] = [
   {
     id: '1',
     name: 'document.txt',
-    owner: 'alice',
+    owners: ['alice'],
     permissions: 'rw-r--r--',
     status: 'safe',
     type: 'file',
@@ -12,7 +12,7 @@ export const mockFiles: FileData[] = [
   {
     id: '2',
     name: 'script.sh',
-    owner: 'bob',
+    owners: ['bob'],
     permissions: 'rw-rw-rw-',
     status: 'insecure',
     type: 'file',
@@ -20,7 +20,7 @@ export const mockFiles: FileData[] = [
   {
     id: '3',
     name: 'config.json',
-    owner: 'charlie',
+    owners: ['charlie'],
     permissions: 'rw-------',
     status: 'safe',
     type: 'file',
@@ -28,7 +28,7 @@ export const mockFiles: FileData[] = [
   {
     id: '4',
     name: 'logs',
-    owner: 'diana',
+    owners: ['diana'],
     permissions: 'rwxrwxrwx',
     status: 'insecure',
     type: 'folder',
@@ -36,7 +36,7 @@ export const mockFiles: FileData[] = [
   {
     id: '5',
     name: 'backup.tar.gz',
-    owner: 'eve',
+    owners: ['eve'],
     permissions: 'rw-r-----',
     status: 'safe',
     type: 'file',
@@ -44,17 +44,33 @@ export const mockFiles: FileData[] = [
   {
     id: '6',
     name: 'temp',
-    owner: 'frank',
+    owners: ['frank'],
     permissions: 'rw-rw-rw-',
     status: 'insecure',
     type: 'folder',
   },
+  {
+    id: '7',
+    name: 'shared-contracts.pdf',
+    owners: ['alice', 'bob'],
+    accessByOwner: {
+      alice: 'Full Access',
+      bob: 'Read/Write',
+    },
+    permissions: 'rwxrwx---',
+    status: 'insecure',
+    type: 'file',
+  },
 ]
 
 export const isInsecurePermission = (permissions: string): boolean => {
-  // Simple check: if permissions contain 'w' for group or others, consider insecure
-  const parts = permissions.split('-')
-  if (parts.length !== 3) return false
-  const [owner, group, others] = parts
-  return group.includes('w') || others.includes('w')
+  // Accept strings like rw-r--r-- or drwxr-xr-x and inspect group/others write bits.
+  const cleaned = permissions.replace(/[^rwx-]/g, '')
+  const normalized = cleaned.length === 10 ? cleaned.slice(1) : cleaned
+
+  if (normalized.length !== 9) return false
+
+  const group = normalized.slice(3, 6)
+  const others = normalized.slice(6, 9)
+  return group[1] === 'w' || others[1] === 'w'
 }

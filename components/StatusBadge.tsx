@@ -12,10 +12,10 @@ export default function StatusBadge({ status }: StatusBadgeProps) {
     <motion.div
       initial={{ scale: 0 }}
       animate={{ scale: 1 }}
-      className={`inline-flex items-center space-x-1 px-2 py-1 rounded-full text-sm font-medium ${
+      className={`inline-flex items-center space-x-1 px-2 py-1 rounded-full text-sm font-medium border ${
         status === 'safe'
-          ? 'bg-green-900 text-green-300'
-          : 'bg-red-900 text-red-300'
+          ? 'bg-emerald-100 text-emerald-800 border-emerald-300'
+          : 'bg-red-100 text-red-800 border-red-300'
       }`}
     >
       {status === 'safe' ? (

@@ -7,6 +7,7 @@ interface AppState {
   userRole: UserRole
   loadFiles: () => void
   updateFilePermissions: (id: string, permissions: string) => void
+  updateFileOwners: (id: string, owners: string[]) => void
   autoFixInsecureFiles: () => void
   setUserRole: (role: UserRole) => void
 }
@@ -34,6 +35,44 @@ export const useAppStore = create<AppState>((set, get) => ({
             }
           : file
       )
+    }))
+  },
+
+  updateFileOwners: (id: string, owners: string[]) => {
+    const sanitizedOwners = Array.from(
+      new Set(owners.map((owner) => owner.trim()).filter(Boolean))
+    )
+
+    if (sanitizedOwners.length === 0) {
+      return
+    }
+
+    set(state => ({
+      files: state.files.map(file => {
+        if (file.id !== id) {
+          return file
+        }
+
+        if (!file.accessByOwner) {
+          return {
+            ...file,
+            owners: sanitizedOwners,
+          }
+        }
+
+        const ownerSet = new Set(sanitizedOwners)
+        const nextAccessEntries = Object.entries(file.accessByOwner).filter(([owner]) =>
+          ownerSet.has(owner)
+        )
+
+        return {
+          ...file,
+          owners: sanitizedOwners,
+          accessByOwner: nextAccessEntries.length > 0
+            ? Object.fromEntries(nextAccessEntries)
+            : undefined,
+        }
+      })
     }))
   },
 
